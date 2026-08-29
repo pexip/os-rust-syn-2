@@ -1,6 +1,8 @@
+semver_suffix = true
 overlay = "."
 uploaders = [
   "nicoo <nicoo@debian.org>",
   "Wolfgang Silbermayr <wolfgang@silbermayr.at>",
+  "Simon Quigley <tsimonq2@debian.org>"
 ]
 collapse_features = true

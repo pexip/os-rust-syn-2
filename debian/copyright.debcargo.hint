@@ -14,9 +14,10 @@ Comment:
 
 Files: debian/*
 Copyright:
- 2018-2024 Debian Rust Maintainers <pkg-rust-maintainers@alioth-lists.debian.net>
- 2018-2024 nicoo <nicoo@debian.org>
- 2018-2024 Wolfgang Silbermayr <wolfgang@silbermayr.at>
+ 2026 Debian Rust Maintainers <pkg-rust-maintainers@alioth-lists.debian.net>
+ 2026 nicoo <nicoo@debian.org>
+ 2026 Wolfgang Silbermayr <wolfgang@silbermayr.at>
+ 2026 Simon Quigley <tsimonq2@debian.org>
 License: MIT or Apache-2.0
 
 License: Apache-2.0

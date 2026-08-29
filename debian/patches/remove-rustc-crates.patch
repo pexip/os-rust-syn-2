@@ -1,0 +1,42 @@
+Index: syn/Cargo.toml
+===================================================================
+--- syn.orig/Cargo.toml	2026-07-05 19:04:38.760565310 -0400
++++ syn/Cargo.toml	2026-07-05 19:04:38.759380505 -0400
+@@ -157,10 +157,6 @@
+ path = "tests/test_path.rs"
+ 
+ [[test]]
+-name = "test_precedence"
+-path = "tests/test_precedence.rs"
+-
+-[[test]]
+ name = "test_punctuated"
+ path = "tests/test_punctuated.rs"
+ 
+@@ -169,10 +165,6 @@
+ path = "tests/test_receiver.rs"
+ 
+ [[test]]
+-name = "test_round_trip"
+-path = "tests/test_round_trip.rs"
+-
+-[[test]]
+ name = "test_shebang"
+ path = "tests/test_shebang.rs"
+ 
+@@ -210,15 +202,6 @@
+ required-features = [
+     "full",
+     "parsing",
+-]
+-
+-[[bench]]
+-name = "rust"
+-path = "benches/rust.rs"
+-harness = false
+-required-features = [
+-    "full",
+-    "parsing",
+ ]
+ 
+ [dependencies.proc-macro2]
