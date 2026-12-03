@@ -1,0 +1,22 @@
+Index: syn/tests/test_unparenthesize.rs
+===================================================================
+--- syn.orig/tests/test_unparenthesize.rs	2026-07-05 19:05:02.465279789 -0400
++++ syn/tests/test_unparenthesize.rs	2026-07-05 19:05:02.462479506 -0400
+@@ -23,7 +23,7 @@
+ mod common;
+ mod repo;
+ 
+-#[test]
++/*#[test]
+ fn test_unparenthesize() {
+     repo::rayon_init();
+     repo::clone_rust();
+@@ -36,7 +36,7 @@
+     if failed > 0 {
+         panic!("{} failures", failed);
+     }
+-}
++}*/
+ 
+ fn test(path: &Path, failed: &AtomicUsize) {
+     let content = fs::read_to_string(path).unwrap();

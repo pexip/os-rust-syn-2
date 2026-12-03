@@ -1,51 +1,40 @@
 Source: rust-syn-2
 Section: rust
-Priority: optional
-Build-Depends: debhelper (>= 12),
- dh-cargo (>= 25),
- cargo:native <!nocheck>,
- rustc:native (>= 1.60) <!nocheck>,
+Build-Depends: debhelper-compat (= 13),
+ dh-sequence-cargo
+Build-Depends-Arch: cargo:native <!nocheck>,
+ rustc:native (>= 1.71) <!nocheck>,
  libstd-rust-dev <!nocheck>,
- librust-proc-macro2-1+proc-macro-dev (>= 1.0.83-~~) <!nocheck>,
- librust-proc-macro2-1-dev (>= 1.0.83-~~) <!nocheck>,
- librust-quote-1+proc-macro-dev (>= 1.0.35-~~) <!nocheck>,
- librust-quote-1-dev (>= 1.0.35-~~) <!nocheck>,
+ librust-proc-macro2-1+proc-macro-dev (>= 1.0.91) <!nocheck>,
+ librust-proc-macro2-1-dev (>= 1.0.91) <!nocheck>,
+ librust-quote-1+proc-macro-dev (>= 1.0.35) <!nocheck>,
+ librust-quote-1-dev (>= 1.0.35) <!nocheck>,
  librust-unicode-ident-1+default-dev <!nocheck>
 Maintainer: Pexip AS <packaging@pexip.com>
 XSBC-Pexip-Original-Maintainer: Debian Rust Maintainers <pkg-rust-maintainers@alioth-lists.debian.net>
 XSBC-Pexip-Original-Uploaders:
  nicoo <nicoo@debian.org>,
- Wolfgang Silbermayr <wolfgang@silbermayr.at>
-Standards-Version: 4.6.2
-Vcs-Git: https://salsa.debian.org/rust-team/debcargo-conf.git [src/syn]
-Vcs-Browser: https://salsa.debian.org/rust-team/debcargo-conf/tree/master/src/syn
+ Wolfgang Silbermayr <wolfgang@silbermayr.at>,
+ Simon Quigley <tsimonq2@debian.org>
+Standards-Version: 4.7.4
+Vcs-Git: https://salsa.debian.org/rust-team/debcargo-conf.git [src/syn-2]
+Vcs-Browser: https://salsa.debian.org/rust-team/debcargo-conf/tree/master/src/syn-2
+Homepage: https://github.com/dtolnay/syn
 X-Cargo-Crate: syn
-Rules-Requires-Root: no
+X-Cargo-Crate-Version: 2.0.119
 XS-Pexip-Upstream: http://ftp.debian.org/debian/ forky
 
-Package: librust-syn-dev
+Package: librust-syn-2-dev
 Architecture: any
 Multi-Arch: same
 Depends:
  ${misc:Depends},
- librust-proc-macro2-1+proc-macro-dev (>= 1.0.83-~~),
- librust-proc-macro2-1-dev (>= 1.0.83-~~),
- librust-quote-1+proc-macro-dev (>= 1.0.35-~~),
- librust-quote-1-dev (>= 1.0.35-~~),
+ librust-proc-macro2-1+proc-macro-dev (>= 1.0.91),
+ librust-proc-macro2-1-dev (>= 1.0.91),
+ librust-quote-1+proc-macro-dev (>= 1.0.35),
+ librust-quote-1-dev (>= 1.0.35),
  librust-unicode-ident-1+default-dev
 Provides:
- librust-syn+clone-impls-dev (= ${binary:Version}),
- librust-syn+default-dev (= ${binary:Version}),
- librust-syn+derive-dev (= ${binary:Version}),
- librust-syn+extra-traits-dev (= ${binary:Version}),
- librust-syn+fold-dev (= ${binary:Version}),
- librust-syn+full-dev (= ${binary:Version}),
- librust-syn+parsing-dev (= ${binary:Version}),
- librust-syn+printing-dev (= ${binary:Version}),
- librust-syn+proc-macro-dev (= ${binary:Version}),
- librust-syn+visit-dev (= ${binary:Version}),
- librust-syn+visit-mut-dev (= ${binary:Version}),
- librust-syn-2-dev (= ${binary:Version}),
  librust-syn-2+clone-impls-dev (= ${binary:Version}),
  librust-syn-2+default-dev (= ${binary:Version}),
  librust-syn-2+derive-dev (= ${binary:Version}),
@@ -69,17 +58,22 @@ Provides:
  librust-syn-2.0+proc-macro-dev (= ${binary:Version}),
  librust-syn-2.0+visit-dev (= ${binary:Version}),
  librust-syn-2.0+visit-mut-dev (= ${binary:Version}),
- librust-syn-2.0.66-dev (= ${binary:Version}),
- librust-syn-2.0.66+clone-impls-dev (= ${binary:Version}),
- librust-syn-2.0.66+default-dev (= ${binary:Version}),
- librust-syn-2.0.66+derive-dev (= ${binary:Version}),
- librust-syn-2.0.66+extra-traits-dev (= ${binary:Version}),
- librust-syn-2.0.66+fold-dev (= ${binary:Version}),
- librust-syn-2.0.66+full-dev (= ${binary:Version}),
- librust-syn-2.0.66+parsing-dev (= ${binary:Version}),
- librust-syn-2.0.66+printing-dev (= ${binary:Version}),
- librust-syn-2.0.66+proc-macro-dev (= ${binary:Version}),
- librust-syn-2.0.66+visit-dev (= ${binary:Version}),
- librust-syn-2.0.66+visit-mut-dev (= ${binary:Version})
+ librust-syn-2.0.119-dev (= ${binary:Version}),
+ librust-syn-2.0.119+clone-impls-dev (= ${binary:Version}),
+ librust-syn-2.0.119+default-dev (= ${binary:Version}),
+ librust-syn-2.0.119+derive-dev (= ${binary:Version}),
+ librust-syn-2.0.119+extra-traits-dev (= ${binary:Version}),
+ librust-syn-2.0.119+fold-dev (= ${binary:Version}),
+ librust-syn-2.0.119+full-dev (= ${binary:Version}),
+ librust-syn-2.0.119+parsing-dev (= ${binary:Version}),
+ librust-syn-2.0.119+printing-dev (= ${binary:Version}),
+ librust-syn-2.0.119+proc-macro-dev (= ${binary:Version}),
+ librust-syn-2.0.119+visit-dev (= ${binary:Version}),
+ librust-syn-2.0.119+visit-mut-dev (= ${binary:Version})
+Replaces:
+ librust-syn-dev (<< 2.0.120~)
+Breaks:
+ librust-syn-dev (<< 2.0.120~),
+ rustc (<< 1.71~)
 Description: Parser for Rust source code - Rust source code
  Source code for Debianized Rust crate "syn"

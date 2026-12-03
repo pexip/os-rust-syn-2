@@ -82,7 +82,7 @@ fn parse_delimited<'a>(
 ) -> Result<(DelimSpan, ParseBuffer<'a>)> {
     input.step(|cursor| {
         if let Some((content, span, rest)) = cursor.group(delimiter) {
-            let scope = crate::buffer::close_span_of_group(*cursor);
+            let scope = span.close();
             let nested = crate::parse::advance_step_cursor(cursor, content);
             let unexpected = crate::parse::get_unexpected(input);
             let content = crate::parse::new_parse_buffer(scope, nested, unexpected);
@@ -148,6 +148,7 @@ macro_rules! parenthesized {
         match $crate::__private::parse_parens(&$cursor) {
             $crate::__private::Ok(parens) => {
                 $content = parens.content;
+                _ = $content;
                 parens.token
             }
             $crate::__private::Err(error) => {
@@ -226,6 +227,7 @@ macro_rules! braced {
         match $crate::__private::parse_braces(&$cursor) {
             $crate::__private::Ok(braces) => {
                 $content = braces.content;
+                _ = $content;
                 braces.token
             }
             $crate::__private::Err(error) => {
@@ -281,6 +283,7 @@ macro_rules! bracketed {
         match $crate::__private::parse_brackets(&$cursor) {
             $crate::__private::Ok(brackets) => {
                 $content = brackets.content;
+                _ = $content;
                 brackets.token
             }
             $crate::__private::Err(error) => {

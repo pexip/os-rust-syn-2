@@ -1,0 +1,363 @@
+Index: syn/Cargo.toml
+===================================================================
+--- syn.orig/Cargo.toml	2026-07-05 19:05:09.703943857 -0400
++++ syn/Cargo.toml	2026-07-05 19:05:09.699181566 -0400
+@@ -152,15 +152,15 @@
+ path = "tests/test_parse_buffer.rs"
+ required-features = ["parsing"]
+ 
+-[[test]]
+-name = "test_parse_quote"
+-path = "tests/test_parse_quote.rs"
+-required-features = ["parsing"]
++#[[test]]
++#name = "test_parse_quote"
++#path = "tests/test_parse_quote.rs"
++#required-features = ["parsing", "printing"]
+ 
+ [[test]]
+ name = "test_parse_stream"
+ path = "tests/test_parse_stream.rs"
+-required-features = ["parsing"]
++required-features = ["parsing", "printing"]
+ 
+ [[test]]
+ name = "test_pat"
+Index: syn/src/attr.rs
+===================================================================
+--- syn.orig/src/attr.rs	2026-07-05 19:05:09.703943857 -0400
++++ syn/src/attr.rs	2026-07-05 19:05:09.699340777 -0400
+@@ -145,7 +145,7 @@
+     ///
+     /// As an example, the following `mod` items are expanded identically:
+     ///
+-    /// ```
++    /// ```ignore
+     /// # use syn::{ItemMod, parse_quote};
+     /// let doc: ItemMod = parse_quote! {
+     ///     /// Single line doc comments
+@@ -284,7 +284,7 @@
+     /// We'll parse a struct, and then parse some of Rust's `#[repr]` attribute
+     /// syntax.
+     ///
+-    /// ```
++    /// ```ignore
+     /// use syn::{parenthesized, parse_quote, token, ItemStruct, LitInt};
+     ///
+     /// let input: ItemStruct = parse_quote! {
+@@ -347,7 +347,7 @@
+     /// In some cases, for attributes which have nested layers of structured
+     /// content, the following less flexible approach might be more convenient:
+     ///
+-    /// ```
++    /// ```ignore
+     /// # use syn::{parse_quote, ItemStruct};
+     /// #
+     /// # let input: ItemStruct = parse_quote! {
+Index: syn/src/data.rs
+===================================================================
+--- syn.orig/src/data.rs	2026-07-05 19:05:09.703943857 -0400
++++ syn/src/data.rs	2026-07-05 19:05:09.699632298 -0400
+@@ -117,7 +117,7 @@
+         /// complete implementation would additionally want to infer trait bounds on
+         /// the generic type parameters.)
+         ///
+-        /// ```
++        /// ```ignore
+         /// # use quote::quote;
+         /// #
+         /// fn derive_clone(input: &syn::ItemStruct) -> proc_macro2::TokenStream {
+Index: syn/src/discouraged.rs
+===================================================================
+--- syn.orig/src/discouraged.rs	2026-07-05 19:05:09.703943857 -0400
++++ syn/src/discouraged.rs	2026-07-05 19:05:09.699787449 -0400
+@@ -50,7 +50,7 @@
+     /// This change in behavior can be implemented in syn by replacing just the
+     /// `Parse` implementation for `PathSegment`:
+     ///
+-    /// ```
++    /// ```ignore
+     /// # use syn::ext::IdentExt;
+     /// use syn::parse::discouraged::Speculative;
+     /// # use syn::parse::{Parse, ParseStream};
+Index: syn/src/group.rs
+===================================================================
+--- syn.orig/src/group.rs	2026-07-05 19:05:09.703943857 -0400
++++ syn/src/group.rs	2026-07-05 19:05:09.699892429 -0400
+@@ -103,7 +103,7 @@
+ ///
+ /// # Example
+ ///
+-/// ```
++/// ```ignore
+ /// # use quote::quote;
+ /// #
+ /// use syn::{parenthesized, token, Ident, Result, Token, Type};
+@@ -162,7 +162,7 @@
+ ///
+ /// # Example
+ ///
+-/// ```
++/// ```ignore
+ /// # use quote::quote;
+ /// #
+ /// use syn::{braced, token, Ident, Result, Token, Type};
+@@ -242,7 +242,7 @@
+ ///
+ /// # Example
+ ///
+-/// ```
++/// ```ignore
+ /// # use quote::quote;
+ /// #
+ /// use proc_macro2::TokenStream;
+Index: syn/src/lib.rs
+===================================================================
+--- syn.orig/src/lib.rs	2026-07-05 19:05:09.703943857 -0400
++++ syn/src/lib.rs	2026-07-05 19:05:09.699996370 -0400
+@@ -940,7 +940,7 @@
+ ///
+ /// # Examples
+ ///
+-/// ```
++/// ```ignore
+ /// use syn::{Expr, Result};
+ ///
+ /// fn run() -> Result<()> {
+Index: syn/src/lit.rs
+===================================================================
+--- syn.orig/src/lit.rs	2026-07-05 19:05:09.703943857 -0400
++++ syn/src/lit.rs	2026-07-05 19:05:09.700165460 -0400
+@@ -161,7 +161,7 @@
+     ///
+     /// # Example
+     ///
+-    /// ```
++    /// ```ignore
+     /// use syn::{Attribute, Error, Expr, Lit, Meta, Path, Result};
+     ///
+     /// // Parses the path from an attribute that looks like:
+@@ -198,7 +198,7 @@
+     ///
+     /// # Example
+     ///
+-    /// ```
++    /// ```ignore
+     /// # use proc_macro2::Span;
+     /// # use syn::{LitStr, Result};
+     /// #
+Index: syn/src/lookahead.rs
+===================================================================
+--- syn.orig/src/lookahead.rs	2026-07-05 19:05:09.703943857 -0400
++++ syn/src/lookahead.rs	2026-07-05 19:05:09.700331511 -0400
+@@ -26,7 +26,7 @@
+ ///
+ /// # Example
+ ///
+-/// ```
++/// ```ignore
+ /// use syn::{ConstParam, Ident, Lifetime, LifetimeParam, Result, Token, TypeParam};
+ /// use syn::parse::{Parse, ParseStream};
+ ///
+@@ -208,7 +208,7 @@
+ /// consuming the comma from the parse stream, because if it isn't a trailing
+ /// comma, that same comma needs to be parsed as part of `args`.
+ ///
+-/// ```
++/// ```ignore
+ /// use proc_macro2::TokenStream;
+ /// use quote::quote;
+ /// use syn::parse::{End, Parse, ParseStream, Result};
+@@ -292,7 +292,7 @@
+ ///
+ /// or:
+ ///
+-/// ```
++/// ```ignore
+ /// # use proc_macro2::TokenStream;
+ /// # use syn::parse::{ParseStream, Result};
+ /// # use syn::Token;
+Index: syn/src/meta.rs
+===================================================================
+--- syn.orig/src/meta.rs	2026-07-05 19:05:09.703943857 -0400
++++ syn/src/meta.rs	2026-07-05 19:05:09.700425882 -0400
+@@ -38,7 +38,7 @@
+ /// - `hot`
+ /// - `with(sugar, milk, ...)`, a comma-separated list of ingredients
+ ///
+-/// ```
++/// ```ignore
+ /// # extern crate proc_macro;
+ /// #
+ /// use proc_macro::TokenStream;
+Index: syn/src/parse.rs
+===================================================================
+--- syn.orig/src/parse.rs	2026-07-05 19:05:09.703943857 -0400
++++ syn/src/parse.rs	2026-07-05 19:05:09.700545412 -0400
+@@ -24,7 +24,7 @@
+ //!
+ //! [`parse_macro_input!`]: crate::parse_macro_input!
+ //!
+-//! ```
++//! ```ignore
+ //! # extern crate proc_macro;
+ //! #
+ //! use proc_macro::TokenStream;
+@@ -99,7 +99,7 @@
+ //! [`syn::parse2`]: crate::parse2()
+ //! [`syn::parse_str`]: crate::parse_str()
+ //!
+-//! ```
++//! ```ignore
+ //! use syn::Type;
+ //!
+ //! # fn run_parser() -> syn::Result<()> {
+@@ -149,7 +149,7 @@
+ //! through the [`Parser`] trait.
+ //!
+ //!
+-//! ```
++//! ```ignore
+ //! # extern crate proc_macro;
+ //! #
+ //! use proc_macro::TokenStream;
+@@ -477,7 +477,7 @@
+     ///
+     /// [`Attribute::parse_outer`]: crate::Attribute::parse_outer
+     ///
+-    /// ```
++    /// ```ignore
+     /// use syn::{Attribute, Ident, Result, Token};
+     /// use syn::parse::{Parse, ParseStream};
+     ///
+@@ -529,7 +529,7 @@
+     /// In this example we finish parsing the list of supertraits when the next
+     /// token in the input is either `where` or an opening curly brace.
+     ///
+-    /// ```
++    /// ```ignore
+     /// use syn::{braced, token, Generics, Ident, Result, Token, TypeParamBound};
+     /// use syn::parse::{Parse, ParseStream};
+     /// use syn::punctuated::Punctuated;
+@@ -596,7 +596,7 @@
+     /// union` and a macro invocation that looks like `union::some_macro! { ...
+     /// }`. In other words `union` is a contextual keyword.
+     ///
+-    /// ```
++    /// ```ignore
+     /// use syn::{Ident, ItemUnion, Macro, Result, Token};
+     /// use syn::parse::{Parse, ParseStream};
+     ///
+@@ -649,7 +649,7 @@
+     ///
+     /// # Example
+     ///
+-    /// ```
++    /// ```ignore
+     /// # use quote::quote;
+     /// #
+     /// use syn::{parenthesized, token, Ident, Result, Token, Type};
+@@ -696,7 +696,7 @@
+     /// [`parse_terminated`]: Punctuated::parse_terminated
+     /// [`parse_separated_nonempty`]: Punctuated::parse_separated_nonempty
+     ///
+-    /// ```
++    /// ```ignore
+     /// use syn::{custom_keyword, Expr, Result, Token};
+     /// use syn::parse::{Parse, ParseStream};
+     /// use syn::punctuated::Punctuated;
+@@ -759,7 +759,7 @@
+     ///
+     /// # Example
+     ///
+-    /// ```
++    /// ```ignore
+     /// use syn::{braced, token, Ident, Item, Result, Token};
+     /// use syn::parse::{Parse, ParseStream};
+     ///
+@@ -798,7 +798,7 @@
+     ///
+     /// # Example
+     ///
+-    /// ```
++    /// ```ignore
+     /// use syn::{ConstParam, Ident, Lifetime, LifetimeParam, Result, Token, TypeParam};
+     /// use syn::parse::{Parse, ParseStream};
+     ///
+@@ -848,7 +848,7 @@
+     /// is if your macro ends up parsing a large amount of content more than
+     /// once.
+     ///
+-    /// ```
++    /// ```ignore
+     /// # use syn::{Expr, Result};
+     /// # use syn::parse::ParseStream;
+     /// #
+@@ -908,7 +908,7 @@
+     /// parentheses after the `pub` keyword. This is a small bounded amount of
+     /// work performed against the forked parse stream.
+     ///
+-    /// ```
++    /// ```ignore
+     /// use syn::{parenthesized, token, Ident, Path, Result, Token};
+     /// use syn::ext::IdentExt;
+     /// use syn::parse::{Parse, ParseStream};
+@@ -979,7 +979,7 @@
+     ///
+     /// # Example
+     ///
+-    /// ```
++    /// ```ignore
+     /// use syn::{Expr, Result, Token};
+     /// use syn::parse::{Parse, ParseStream};
+     ///
+@@ -1102,7 +1102,7 @@
+     ///
+     /// # Example
+     ///
+-    /// ```
++    /// ```ignore
+     /// use proc_macro2::TokenStream;
+     /// use syn::buffer::Cursor;
+     /// use syn::parse::{ParseStream, Result};
+@@ -1340,7 +1340,7 @@
+ /// This is useful for attribute macros that want to ensure they are not
+ /// provided any attribute args.
+ ///
+-/// ```
++/// ```ignore
+ /// # extern crate proc_macro;
+ /// #
+ /// use proc_macro::TokenStream;
+Index: syn/src/parse_quote.rs
+===================================================================
+--- syn.orig/src/parse_quote.rs	2026-07-05 19:05:09.703943857 -0400
++++ syn/src/parse_quote.rs	2026-07-05 19:05:09.700725283 -0400
+@@ -8,7 +8,7 @@
+ ///
+ /// [`Parse`]: crate::parse::Parse
+ ///
+-/// ```
++/// ```ignore
+ /// use quote::quote;
+ /// use syn::{parse_quote, Stmt};
+ ///
+@@ -89,7 +89,7 @@
+ ///
+ /// # Example
+ ///
+-/// ```
++/// ```ignore
+ /// use quote::{quote, quote_spanned};
+ /// use syn::spanned::Spanned;
+ /// use syn::{parse_quote_spanned, ReturnType, Signature};
+Index: syn/tests/debug/gen.rs
+===================================================================
+--- syn.orig/tests/debug/gen.rs	2026-07-05 19:05:09.703943857 -0400
++++ syn/tests/debug/gen.rs	2026-07-05 19:05:09.700989404 -0400
+@@ -1,4 +1,4 @@
+-#![cfg(any(feature = "full", feature = "derive"))]
++#![cfg(all(feature = "full", feature = "derive"))]
+ // This file is @generated by syn-internal-codegen.
+ // It is not intended for manual editing.
+ 

@@ -1,3 +1,15 @@
+rust-syn-2 (2.0.119-2) unstable; urgency=medium
+
+  * Package syn 2.0.119 from crates.io using debcargo 2.8.4
+
+ -- Simon Quigley <tsimonq2@debian.org>  Sat, 29 Aug 2026 15:08:32 -0500
+
+rust-syn-2 (2.0.119-1) experimental; urgency=medium
+
+  * Package syn 2.0.119 from crates.io using debcargo 2.8.4
+
+ -- Simon Quigley <tsimonq2@debian.org>  Thu, 06 Aug 2026 14:31:00 -0500
+
 rust-syn (2.0.66-1+pexip24u2) pexip; urgency=medium
 
   * Rebuild with rustc 1.79
