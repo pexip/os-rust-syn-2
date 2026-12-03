@@ -8,6 +8,8 @@ use crate::mac::Macro;
 use crate::path::{Path, QSelf};
 use crate::punctuated::Punctuated;
 use crate::token;
+use alloc::boxed::Box;
+use alloc::vec::Vec;
 use proc_macro2::TokenStream;
 
 ast_enum_of_structs! {
@@ -46,7 +48,7 @@ ast_enum_of_structs! {
         /// A parenthesized type equivalent to the inner type.
         Paren(TypeParen),
 
-        /// A path like `std::slice::Iter`, optionally qualified with a
+        /// A path like `core::slice::Iter`, optionally qualified with a
         /// self-type as in `<Vec<T> as SomeTrait>::Associated`.
         Path(TypePath),
 
@@ -168,7 +170,7 @@ ast_struct! {
 }
 
 ast_struct! {
-    /// A path like `std::slice::Iter`, optionally qualified with a
+    /// A path like `core::slice::Iter`, optionally qualified with a
     /// self-type as in `<Vec<T> as SomeTrait>::Associated`.
     #[cfg_attr(docsrs, doc(cfg(any(feature = "full", feature = "derive"))))]
     pub struct TypePath {
@@ -290,7 +292,9 @@ pub(crate) mod parsing {
         TypeReference, TypeSlice, TypeTraitObject, TypeTuple,
     };
     use crate::verbatim;
-    use proc_macro2::Span;
+    use alloc::boxed::Box;
+    use alloc::vec::Vec;
+    use proc_macro2::{Span, TokenStream};
 
     #[cfg_attr(docsrs, doc(cfg(feature = "parsing")))]
     impl Parse for Type {
@@ -320,7 +324,7 @@ pub(crate) mod parsing {
         allow_plus: bool,
         allow_group_generic: bool,
     ) -> Result<Type> {
-        let begin = input.fork();
+        let begin = input.cursor();
 
         if input.peek(token::Group) {
             let mut group: TypeGroup = input.parse()?;
@@ -350,7 +354,7 @@ pub(crate) mod parsing {
                         Path::parse_rest(input, &mut ty.path, false)?;
                         return Ok(Type::Path(ty));
                     } else {
-                        group.elem = Box::new(Type::Path(ty));
+                        *group.elem = Type::Path(ty);
                     }
                 }
             }
@@ -402,7 +406,15 @@ pub(crate) mod parsing {
                         }));
                         while let Some(plus) = input.parse()? {
                             bounds.push_punct(plus);
-                            bounds.push_value(input.parse()?);
+                            bounds.push_value({
+                                let allow_precise_capture = false;
+                                let allow_const = false;
+                                TypeParamBound::parse_single(
+                                    input,
+                                    allow_precise_capture,
+                                    allow_const,
+                                )?
+                            });
                         }
                         bounds
                     },
@@ -457,6 +469,7 @@ pub(crate) mod parsing {
                                     })
                                 }
                                 other @ (TypeParamBound::Lifetime(_)
+                                | TypeParamBound::PreciseCapture(_)
                                 | TypeParamBound::Verbatim(_)) => other,
                             }
                         }
@@ -469,7 +482,15 @@ pub(crate) mod parsing {
                             bounds.push_value(first);
                             while let Some(plus) = input.parse()? {
                                 bounds.push_punct(plus);
-                                bounds.push_value(input.parse()?);
+                                bounds.push_value({
+                                    let allow_precise_capture = false;
+                                    let allow_const = false;
+                                    TypeParamBound::parse_single(
+                                        input,
+                                        allow_precise_capture,
+                                        allow_const,
+                                    )?
+                                });
                             }
                             bounds
                         },
@@ -487,6 +508,17 @@ pub(crate) mod parsing {
             let mut bare_fn: TypeBareFn = input.parse()?;
             bare_fn.lifetimes = lifetimes;
             Ok(Type::BareFn(bare_fn))
+        } else if cfg!(feature = "full")
+            && token::parsing::peek_keyword(input.cursor(), "builtin")
+            && input.peek2(Token![#])
+        {
+            token::parsing::keyword(input, "builtin")?;
+            input.parse::<Token![#]>()?;
+            input.parse::<Ident>()?;
+            let args;
+            parenthesized!(args in input);
+            args.parse::<TokenStream>()?;
+            Ok(Type::Verbatim(verbatim::between(begin, input.cursor())))
         } else if lookahead.peek(Ident)
             || input.peek(Token![super])
             || input.peek(Token![self])
@@ -532,7 +564,11 @@ pub(crate) mod parsing {
                         {
                             break;
                         }
-                        bounds.push_value(input.parse()?);
+                        bounds.push_value({
+                            let allow_precise_capture = false;
+                            let allow_const = false;
+                            TypeParamBound::parse_single(input, allow_precise_capture, allow_const)?
+                        });
                     }
                 }
                 return Ok(Type::TraitObject(TypeTraitObject {
@@ -547,14 +583,14 @@ pub(crate) mod parsing {
             let dyn_span = dyn_token.span;
             let star_token: Option<Token![*]> = input.parse()?;
             let bounds = TypeTraitObject::parse_bounds(dyn_span, input, allow_plus)?;
-            return Ok(if star_token.is_some() {
-                Type::Verbatim(verbatim::between(&begin, input))
+            Ok(if star_token.is_some() {
+                Type::Verbatim(verbatim::between(begin, input.cursor()))
             } else {
                 Type::TraitObject(TypeTraitObject {
                     dyn_token: Some(dyn_token),
                     bounds,
                 })
-            });
+            })
         } else if lookahead.peek(token::Bracket) {
             let content;
             let bracket_token = bracketed!(content in input);
@@ -669,7 +705,7 @@ pub(crate) mod parsing {
 
                         if inputs.empty_or_trailing()
                             && (args.peek(Token![...])
-                                || args.peek(Ident)
+                                || (args.peek(Ident) || args.peek(Token![_]))
                                     && args.peek2(Token![:])
                                     && args.peek3(Token![...]))
                         {
@@ -823,17 +859,27 @@ pub(crate) mod parsing {
             input: ParseStream,
             allow_plus: bool,
         ) -> Result<Punctuated<TypeParamBound, Token![+]>> {
-            let bounds = TypeParamBound::parse_multiple(input, allow_plus)?;
+            let allow_precise_capture = false;
+            let allow_const = false;
+            let bounds = TypeParamBound::parse_multiple(
+                input,
+                allow_plus,
+                allow_precise_capture,
+                allow_const,
+            )?;
             let mut last_lifetime_span = None;
             let mut at_least_one_trait = false;
             for bound in &bounds {
                 match bound {
-                    TypeParamBound::Trait(_) | TypeParamBound::Verbatim(_) => {
+                    TypeParamBound::Trait(_) => {
                         at_least_one_trait = true;
                         break;
                     }
                     TypeParamBound::Lifetime(lifetime) => {
                         last_lifetime_span = Some(lifetime.ident.span());
+                    }
+                    TypeParamBound::PreciseCapture(_) | TypeParamBound::Verbatim(_) => {
+                        unreachable!()
                     }
                 }
             }
@@ -863,17 +909,40 @@ pub(crate) mod parsing {
 
         pub(crate) fn parse(input: ParseStream, allow_plus: bool) -> Result<Self> {
             let impl_token: Token![impl] = input.parse()?;
-            let bounds = TypeParamBound::parse_multiple(input, allow_plus)?;
-            let mut last_lifetime_span = None;
+            let allow_precise_capture = true;
+            let allow_const = true;
+            let bounds = TypeParamBound::parse_multiple(
+                input,
+                allow_plus,
+                allow_precise_capture,
+                allow_const,
+            )?;
+            let mut last_nontrait_span = None;
             let mut at_least_one_trait = false;
             for bound in &bounds {
                 match bound {
-                    TypeParamBound::Trait(_) | TypeParamBound::Verbatim(_) => {
+                    TypeParamBound::Trait(_) => {
                         at_least_one_trait = true;
                         break;
                     }
                     TypeParamBound::Lifetime(lifetime) => {
-                        last_lifetime_span = Some(lifetime.ident.span());
+                        last_nontrait_span = Some(lifetime.ident.span());
+                    }
+                    TypeParamBound::PreciseCapture(precise_capture) => {
+                        #[cfg(feature = "full")]
+                        {
+                            last_nontrait_span = Some(precise_capture.gt_token.span);
+                        }
+                        #[cfg(not(feature = "full"))]
+                        {
+                            _ = precise_capture;
+                            unreachable!();
+                        }
+                    }
+                    TypeParamBound::Verbatim(_) => {
+                        // `[const] Trait`
+                        at_least_one_trait = true;
+                        break;
                     }
                 }
             }
@@ -881,7 +950,7 @@ pub(crate) mod parsing {
                 let msg = "at least one trait must be specified";
                 return Err(error::new2(
                     impl_token.span,
-                    last_lifetime_span.unwrap(),
+                    last_nontrait_span.unwrap(),
                     msg,
                 ));
             }
@@ -932,7 +1001,7 @@ pub(crate) mod parsing {
     fn parse_bare_fn_arg(input: ParseStream, allow_self: bool) -> Result<BareFnArg> {
         let attrs = input.call(Attribute::parse_outer)?;
 
-        let begin = input.fork();
+        let begin = input.cursor();
 
         let has_mut_self = allow_self && input.peek(Token![mut]) && input.peek2(Token![self]);
         if has_mut_self {
@@ -970,7 +1039,7 @@ pub(crate) mod parsing {
             Some(ty) if !has_mut_self => ty,
             _ => {
                 name = None;
-                Type::Verbatim(verbatim::between(&begin, input))
+                Type::Verbatim(verbatim::between(begin, input.cursor()))
             }
         };
 
@@ -1018,6 +1087,7 @@ pub(crate) mod parsing {
 mod printing {
     use crate::attr::FilterAttrs;
     use crate::path;
+    use crate::path::printing::PathStyle;
     use crate::print::TokensOrDefault;
     use crate::ty::{
         Abi, BareFnArg, BareVariadic, ReturnType, TypeArray, TypeBareFn, TypeGroup, TypeImplTrait,
@@ -1025,7 +1095,7 @@ mod printing {
         TypeTraitObject, TypeTuple,
     };
     use proc_macro2::TokenStream;
-    use quote::{ToTokens, TokenStreamExt};
+    use quote::{ToTokens, TokenStreamExt as _};
 
     #[cfg_attr(docsrs, doc(cfg(feature = "printing")))]
     impl ToTokens for TypeSlice {
@@ -1116,7 +1186,7 @@ mod printing {
     #[cfg_attr(docsrs, doc(cfg(feature = "printing")))]
     impl ToTokens for TypePath {
         fn to_tokens(&self, tokens: &mut TokenStream) {
-            path::printing::print_path(tokens, &self.qself, &self.path);
+            path::printing::print_qpath(tokens, &self.qself, &self.path, PathStyle::AsWritten);
         }
     }
 
